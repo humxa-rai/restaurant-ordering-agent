@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Ordering Agent | Interactive Demo</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light;--ink:#16382e;--muted:#60766e;--green:#167c55;--pale:#e7f3ec;--line:#dce5df;--white:#fff;--bg:#f3f6f3}
+body{margin:0;background:var(--bg);font:15px/1.5 system-ui,sans-serif;color:var(--ink)}
+header{background:#12392c;color:#fff;padding:26px 18px}
+.wrap{max-width:1100px;margin:auto}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#b4e6c7;font-weight:800}
+h1{margin:4px 0;font-size:clamp(24px,5vw,36px);line-height:1.2}
+header p{margin:12px 0 0;color:#d7e7dd;max-width:680px}
+.badge{display:inline-block;border:1px solid #8cbeaa;color:#d9f2dd;border-radius:99px;padding:4px 9px;font-size:12px;font-weight:700;margin-top:12px}
+main{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;padding:22px 18px 36px}
+.card{border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 4px 15px #173a2810;overflow:hidden}
+.pad{padding:18px}
+h2{margin:0 0 10px;font-size:19px}
+h3{font-size:14px;margin:16px 0 8px;color:var(--muted)}
+small,.hint{color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;font-weight:650;cursor:pointer}
+button:hover:not(:disabled){background:var(--pale)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5ed39d;outline-offset:2px}
+button.primary,.mode[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+button.primary:hover:not(:disabled){background:#126443}
+button.danger{border-color:#e1b7b1;color:#9a4035}
+button:disabled{opacity:.43;cursor:not-allowed}
+select,input{background:white;border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.item .emoji{font-size:29px;line-height:1.2}.item strong{line-height:1.25}.item button{margin-top:auto}
+#cart{min-height:60px;margin-top:6px}.line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.line strong{display:block}.qty{display:flex;align-items:center;gap:4px}.qty button{padding:4px 9px}
+.total{display:flex;justify-content:space-between;padding:12px 0;font-weight:800;font-size:17px}
+#state{border-radius:10px;background:var(--pale);padding:10px 12px;font-weight:650;margin:4px 0 10px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.chat{display:flex;flex-direction:column;min-height:530px}
+.chat-head{padding:14px 16px;background:#e6f3ec;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.logo{display:grid;place-items:center;background:#157b54;color:white;font-size:22px;width:42px;height:42px;border-radius:50%}
+.chat-head h2{margin:0}.chat-body{background:#edf4ef;flex:1;min-height:340px;height:420px;max-height:420px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:88%;background:#fff;padding:10px 13px;border-radius:12px;box-shadow:0 1px 4px #16382e0e;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;align-self:flex-start}
+.bubble.user{background:#d5f4dc;align-self:flex-end}
+.compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.compose input{flex:1;width:100%}.foot{padding:0 14px 14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 16px 20px}
+[hidden]{display:none!important}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:14px 10px;gap:14px}.pad{padding:14px}.chat{min-height:450px}.chat-body{height:350px;min-height:250px;max-height:350px}.menu{gap:8px}.item{padding:10px}.row{gap:6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">Interactive Python-project portfolio demo</div>
+<h1>Restaurant Ordering Agent</h1>
+<p>Explore a WhatsApp-style ordering conversation with separate customer sessions, table memory, cart pricing, and simulated payment.</p>
+<span class="badge">Local simulation · No real WhatsApp messages, orders or payments</span>
+</div></header>
+<main class="wrap">
+<section class="card pad" aria-label="Ordering dashboard">
+  <h2>Build your order</h2>
+  <div class="row"><label for="sessionSelect">Demo session</label><select id="sessionSelect"><option value="guest">Guest 1</option><option value="guest2">Guest 2</option></select></div>
+  <p class="hint">Switch guests to see separate carts and conversation memory. Refreshing resets this demo.</p>
+  <h3>Order type</h3>
+  <div class="row"><button class="mode" id="takeaway" aria-pressed="false">🥡 Takeaway</button><button class="mode" id="dineIn" aria-pressed="false">🍽️ Dine-in</button></div>
+  <div class="row" id="tableRow" hidden style="margin-top:10px"><label for="tableSelect">Table</label><select id="tableSelect"><option value="">Choose a table</option></select></div>
+  <h3>Fictional menu (PKR)</h3>
+  <div class="menu" id="menu"></div>
+  <h3>Your cart</h3>
+  <div id="cart"></div>
+  <div class="total"><span>Total</span><span id="total">PKR 0</span></div>
+  <div id="state" role="status" aria-live="polite">Draft order</div>
+  <div class="actions">
+      <button class="primary" id="confirm">Confirm order</button>
+      <button class="primary" id="pay">Simulate payment</button>
+      <button class="danger" id="cancel">Cancel</button>
+      <button id="new">New order</button>
+  </div>
+  <div class="row" id="expiryRow" hidden style="margin-top:10px"><button id="advance">Simulate 45 minutes</button><small>Show the unpaid order expiry now.</small></div>
+</section>
+<section class="card chat" aria-label="Simulated chat">
+  <div class="chat-head"><div class="logo" aria-hidden="true">💬</div><div><h2>Restaurant assistant</h2><small>Simulated conversation · no network</small></div></div>
+  <div id="messages" class="chat-body" role="log" aria-live="polite"></div>
+  <form class="compose" id="chatForm"><input id="chatInput" aria-label="Chat message" autocomplete="off" placeholder="Try: menu, add 1 2, status"><button type="submit" class="primary">Send</button></form>
+  <div class="foot"><small>Tip: Use the buttons or type commands. This is a rule-based demo, not a language model.</small></div>
+</section>
+</main>
+<footer>All menu listings, tables and transactions are fictional. Pure HTML, CSS and JavaScript. No external services.</footer>
+<script>
+'use strict';
+const menu = {'1':{name:'Chicken burger',price:450,emoji:'🍔'},'2':{name:'Vegetable pizza',price:750,emoji:'🍕'},'3':{name:'French fries',price:220,emoji:'🍟'},'4':{name:'Mint lemonade',price:180,emoji:'🍋'}};
+const $ = id => document.getElementById(id);
+const money = amount => 'PKR ' + amount.toLocaleString('en-PK');
+const windowMs = 45*60*1000;
+const help = 'Commands: menu, takeaway, dine-in, table 1–20, add <item ID> [quantity], remove <item ID> [quantity], cart, confirm, pay, status, cancel, new, help.';
+const sessions = {};
+let active='guest';
+function session(id){
+  if(!sessions[id])sessions[id]={mode:null,table:null,cart:{},state:'draft',confirmedAt:null,clockOffset:0,messages:[{kind:'bot',text:'Welcome! Choose takeaway or dine-in to start. Browse the fictional menu or type help.'}]};
+  return sessions[id];
+}
+function current(){return session(active);}
+function total(s){return Object.entries(s.cart).reduce((sum,[id,q])=>sum+menu[id].price*q,0);}
+function cartText(s){const lines=Object.entries(s.cart).map(([id,q])=>q+' × '+menu[id].name+' = '+money(menu[id].price*q));return (lines.length?lines.join('\n'):'Cart is empty.')+'\nTotal: '+money(total(s));}
+function now(s){return Date.now()+s.clockOffset;}
+function remaining(s){return Math.max(0,windowMs-(now(s)-s.confirmedAt));}
+function expiry(s){
+  if(s.state==='awaiting_payment' && remaining(s)===0){
+    s.state='cancelled';
+    s.messages.push({kind:'bot',text:'Order automatically cancelled: 45 minutes passed without simulated payment. No real order or money was involved.'});
+    return true;
+  }
+  return false;
+}
+function send(message, label){
+  const s=current();
+  expiry(s);
+  s.messages.push({kind:'user',text:label||message});
+  const response=handle(s,message);
+  s.messages.push({kind:'bot',text:response});
+  render();
+}
+function handle(s, message){
+  const words=message.toLowerCase().trim().split(/\s+/);
+  const cmd=words[0], args=words.slice(1);
+  if(cmd==='help')return help;
+  if(cmd==='menu')return 'Fictional menu:\n'+Object.entries(menu).map(([id,entry])=>id+'. '+entry.name+' — '+money(entry.price)).join('\n');
+  if(cmd==='cart')return cartText(s);
+  if(cmd==='status')return 'Status: '+s.state.replaceAll('_',' ')+(s.mode?' · '+s.mode:'')+(s.table?' · table '+s.table:'')+'\n'+cartText(s);
+  if(cmd==='new'){
+    if(s.state==='awaiting_payment')return 'Pay or cancel the current order first.';
+    if(s.state==='draft'&&Object.keys(s.cart).length)return 'Finish or cancel the existing draft first.';
+    Object.assign(s,{mode:null,table:null,cart:{},state:'draft',confirmedAt:null,clockOffset:0});
+    return 'New order started. Choose takeaway or dine-in.';
+  }
+  if(cmd==='cancel'){
+    if(s.state==='paid')return 'Paid demo orders cannot be cancelled.';
+    if(s.state==='cancelled')return 'Order already cancelled. Start a new order.';
+    s.state='cancelled';return 'Demo order cancelled. No real order was created.';
+  }
+  if(cmd==='pay'){
+    if(s.state==='paid')return 'Already marked paid.';
+    if(s.state!=='awaiting_payment')return 'Confirm the demo order before payment.';
+    s.state='paid';return 'SIMULATED payment marked paid: '+money(total(s))+'. No real money was transferred.';
+  }
+  if(!['takeaway','dine-in','table','add','remove','confirm'].includes(cmd))return 'Unknown command. '+help;
+  if(s.state!=='draft')return 'This order is locked. Type status or start a new order.';
+  if(cmd==='takeaway'||cmd==='dine-in'){
+    s.mode=cmd;s.table=null;return cmd==='takeaway'?'Takeaway selected. Choose your menu items.':'Dine-in selected. Choose your table and menu items.';
+  }
+  if(cmd==='table'){
+    if(s.mode!=='dine-in')return 'Select dine-in first.';
+    if(args.length!==1||!/^(?:[1-9]|1[0-9]|20)$/.test(args[0]))return 'Choose a fictional table number from 1 to 20.';
+    s.table=Number(args[0]);return 'Table '+s.table+' saved for this session.';
+  }
+  if(cmd==='add'||cmd==='remove'){
+    if(!s.mode)return 'Choose takeaway or dine-in first.';
+    const id=args[0],q=args.length===1?1:Number(args[1]);
+    if(!Object.hasOwn(menu,id)||args.length>2||args.length===0)return 'Choose a valid menu item.';
+    if(args.length===2&&!/^(?:[1-9]|[1-9][0-9])$/.test(args[1]))return 'Quantity must be a whole number from 1 to 99.';
+    const old=s.cart[id]||0;
+    if(cmd==='add'){
+      if(old+q>99)return 'Maximum 99 units per item.';
+      s.cart[id]=old+q;
+    }else{
+      if(old<q)return 'Not enough of that item in the cart.';
+      if(old===q)delete s.cart[id];else s.cart[id]=old-q;
+    }
+    return cartText(s);
+  }
+  if(cmd==='confirm'){
+    if(!s.mode||!Object.keys(s.cart).length)return 'Choose order type and add at least one item.';
+    if(s.mode==='dine-in'&&!s.table)return 'Choose a table number before confirming.';
+    s.confirmedAt=now(s);s.state='awaiting_payment';
+    return 'Demo order confirmed for '+money(total(s))+'. You have 45 minutes to simulate payment.';
+  }
+  return help;
+}
+function el(tag, text, className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
+function statusText(s){
+  if(s.state==='awaiting_payment'){
+    const seconds=Math.ceil(remaining(s)/1000);
+    return 'Awaiting simulated payment · '+Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s remaining';
+  }
+  return {draft:'Draft order',paid:'Payment marked paid (simulated)',cancelled:'Order cancelled'}[s.state];
+}
+function render(){
+  const s=current(), locked=s.state!=='draft';
+  $('takeaway').setAttribute('aria-pressed',String(s.mode==='takeaway'));
+  $('dineIn').setAttribute('aria-pressed',String(s.mode==='dine-in'));
+  $('takeaway').disabled=$('dineIn').disabled=locked;
+  $('tableRow').hidden=s.mode!=='dine-in';
+  $('tableSelect').value=s.table===null?'':String(s.table);
+  $('tableSelect').disabled=locked;
+  $('menu').replaceChildren();
+  Object.entries(menu).forEach(([id,item])=>{
+    const card=el('div',undefined,'item');card.append(el('span',item.emoji,'emoji'),el('strong',item.name),el('span',money(item.price)));
+    const add=el('button','Add +');add.setAttribute('aria-label','Add '+item.name);add.disabled=locked||!s.mode||(s.cart[id]||0)>=99;add.addEventListener('click',()=>send('add '+id,'Add '+item.name));card.append(add);$('menu').append(card);
+  });
+  $('cart').replaceChildren();
+  if(!Object.keys(s.cart).length)$('cart').append(el('small','Your cart is empty.'));
+  Object.entries(s.cart).forEach(([id,q])=>{
+    const item=menu[id],line=el('div',undefined,'line'),detail=el('div'),controls=el('div',undefined,'qty');
+    detail.append(el('strong',item.name),el('small',money(item.price*q)+' · '+q+' × '+money(item.price)));
+    const minus=el('button','−'),plus=el('button','+');
+    minus.setAttribute('aria-label','Remove one '+item.name);plus.setAttribute('aria-label','Add one '+item.name);
+    minus.disabled=locked;plus.disabled=locked||q>=99;
+    minus.addEventListener('click',()=>send('remove '+id,'Remove '+item.name));plus.addEventListener('click',()=>send('add '+id,'Add '+item.name));
+    controls.append(minus,el('span',String(q)),plus);line.append(detail,controls);$('cart').append(line);
+  });
+  $('total').textContent=money(total(s));
+  $('state').textContent=statusText(s);
+  $('confirm').disabled=locked||!s.mode||!Object.keys(s.cart).length||(s.mode==='dine-in'&&!s.table);
+  $('pay').disabled=s.state!=='awaiting_payment';
+  $('cancel').disabled=s.state==='paid'||s.state==='cancelled';
+  $('new').disabled=s.state==='awaiting_payment'||(s.state==='draft'&&Object.keys(s.cart).length>0);
+  $('expiryRow').hidden=s.state!=='awaiting_payment';
+  $('messages').replaceChildren();
+  s.messages.forEach(m=>$('messages').append(el('div',m.text,'bubble '+m.kind)));
+  $('messages').scrollTop=$('messages').scrollHeight;
+}
+for(let i=1;i<=20;i++){const opt=el('option','Table '+i);opt.value=String(i);$('tableSelect').append(opt);}
+$('sessionSelect').addEventListener('change',e=>{active=e.target.value;expiry(current());render();});
+$('takeaway').addEventListener('click',()=>send('takeaway','Takeaway'));
+$('dineIn').addEventListener('click',()=>send('dine-in','Dine-in'));
+$('tableSelect').addEventListener('change',e=>{if(e.target.value)send('table '+e.target.value,'Table '+e.target.value);else render();});
+$('confirm').addEventListener('click',()=>send('confirm','Confirm order'));
+$('pay').addEventListener('click',()=>send('pay','Simulate payment'));
+$('cancel').addEventListener('click',()=>send('cancel','Cancel order'));
+$('new').addEventListener('click',()=>send('new','New order'));
+$('advance').addEventListener('click',()=>{const s=current();s.clockOffset+=windowMs;expiry(s);render();});
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();const value=$('chatInput').value.trim();if(value){send(value);$('chatInput').value='';$('chatInput').focus();}});
+setInterval(()=>{let changed=false;for(const s of Object.values(sessions))changed=expiry(s)||changed;if(changed)render();else $('state').textContent=statusText(current());},1000);
+render();
+</script>
+</body>
+</html>

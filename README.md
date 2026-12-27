@@ -47,6 +47,10 @@ The first order is PKR 1,120 (two burgers and one portion of fries). `pay` only 
 
 Use `help` for commands. `cancel` cancels a draft or unpaid demo order. After cancellation or simulated payment, `new` starts another order. `remove <item ID> [quantity]` removes items before confirmation.
 
+## Interactive browser demo
+
+Open `index.html` directly in a modern browser (including on a phone) for a standalone graphical version of the rule-based simulation. It needs no Python server and no network access. Use the buttons or the chat input; switch between two fictional guest sessions to see separate carts and table memory. The browser demo checks expiry while the page is open and includes a **Simulate 45 minutes** button to demonstrate unpaid-order cancellation. Like the CLI, it does not connect to the real WhatsApp service or process orders/payments. Session data resets when the page is refreshed.
+
 ## Tests
 
 ```bash
